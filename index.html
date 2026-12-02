@@ -1019,6 +1019,12 @@
         <div class="modal-stat"><div class="lbl">Reinicios anormales</div><div class="val" id="modal-reinicios">—</div></div>
         <div class="modal-stat"><div class="lbl">Firmware</div><div class="val" id="modal-firmware">—</div></div>
       </div>
+      <!-- 🆕 2026-12-02 — «Qué ha pasado» del ARETE GPS, de GET /linea-tiempo (sin conectarlo por USB).
+           Nodo estático, como el de bienestar: solo se cambian texto y display. -->
+      <div id="modal-diag" style="display:none; margin:-4px 0 16px; padding:10px 12px; border-radius:8px; background:rgba(148,163,184,.08); border:1px solid rgba(148,163,184,.28)">
+        <div style="font-weight:600; font-size:13px; margin-bottom:4px">Qué ha pasado (24 h)</div>
+        <div id="modal-diag-txt" style="font-size:13px; line-height:1.55; color:var(--text-dim)">—</div>
+      </div>
 
       <div class="field"><label>Arete / ID</label><div id="modal-arete" style="font-size:14px">—</div></div>
       <div class="field"><label>Notas sanitarias</label><div id="modal-notas" style="font-size:14px; line-height:1.5">—</div></div>
@@ -1741,16 +1747,30 @@ function catCerca(c) { return CATEGORIAS_CERCA[c] || CATEGORIAS_CERCA.potrero; }
 // ¿El collar está reportando? (en línea si reportó hace < 5 min)
 const UMBRAL_EN_LINEA_MS = 5 * 60 * 1000;   // 5 minutos
 const GRACIA_BUSCANDO_MS = 20 * 1000;       // margen para la primera posición
+// 🆕 2026-12-02: el ARETE GPS reporta cada 15 min con la pila bien (el collar, cada minuto), cada 1 h o 3 h con la
+//  pila más baja y hasta cada 4 h sin cielo. Con 5 min para todos, un arete sano salía «sin señal» 10 de cada 15
+//  minutos. El servidor manda en cada equipo `en_linea_min` según ese ritmo (backend/ritmo_arete.js); si no lo manda
+//  (servidor viejo), el arete usa el de su ritmo normal: 15 × 1.1 + 20 ≈ 37 min.
+const UMBRAL_EN_LINEA_ARETE_MS = 37 * 60 * 1000;
+function umbralEnLinea(a) {
+  const m = Number(a && a.enLineaMin);
+  if (Number.isFinite(m) && m > 0) return m * 60 * 1000;
+  return esArete(a) ? UMBRAL_EN_LINEA_ARETE_MS : UMBRAL_EN_LINEA_MS;
+}
 function estaEnLinea(a) {
   if (!a.ultimaConexion) return false;
-  return (Date.now() - a.ultimaConexion) < UMBRAL_EN_LINEA_MS;
+  // 🆕 2026-12-02: en el ARETE, si lo último que se oyó fue «sin GPS», su posición ya no es la de ahora aunque siga
+  //  dentro del plazo (que entonces es el largo, de su espera sin cielo): se pinta «sin GPS confiable», no en línea.
+  //  El collar queda como siempre.
+  if (esArete(a) && a.sinGpsTs && a.sinGpsTs >= a.ultimaConexion) return false;
+  return (Date.now() - a.ultimaConexion) < umbralEnLinea(a);
 }
 
 // 🆕 2026-09-23 (punto 18): el collar conversa con el gateway pero no confía en su GPS (bajo techo,
 //  árboles). Manda "sin GPS" en su turno y el servidor guarda ese latido. No es «sin señal»: el
 //  collar está vivo y su cerca sigue en su memoria; lo que falta es una posición fresca.
 function sinGpsReciente(a) {
-  return !!a.sinGpsTs && (Date.now() - a.sinGpsTs) < UMBRAL_EN_LINEA_MS;
+  return !!a.sinGpsTs && (Date.now() - a.sinGpsTs) < umbralEnLinea(a);
 }
 // «Satélites 5 · HDOP 3.1», solo con números (se pinta con innerHTML)
 function detalleSinGps(a) {
@@ -2692,8 +2712,68 @@ function abrirPerfilAnimal(id) {
                                         : ' · <span style="color:var(--gris-sin)">○ sin señal</span>');
 
   renderBienestar(a);
+  renderDiagnostico(a);
 
   document.getElementById('modal-animal').classList.add('open');
+}
+
+// 🆕 2026-12-02 — «Qué ha pasado» del arete GPS. Gilberto: «como podriamos saber que paso sin necesidad de
+//  conectar». Lee GET /linea-tiempo (posiciones con el contador del gateway, «sin GPS» y salud) y lo dice en
+//  palabras. Se guarda 60 s por equipo: el modal se repinta en cada refresco y no hace falta pedirlo cada vez.
+const diagCache = {};
+async function renderDiagnostico(a) {
+  const caja = document.getElementById('modal-diag'), txt = document.getElementById('modal-diag-txt');
+  if (!caja || !txt) return;
+  if (!esArete(a) || !a.collar) { caja.style.display = 'none'; return; }
+  caja.style.display = 'block';
+  const dev = a.collar, c = diagCache[dev];
+  if (c) txt.innerHTML = c.html;
+  if (c && Date.now() - c.t < 60000) return;
+  if (!c) txt.textContent = 'Cargando…';
+  try {
+    const res = await authFetch(`${API_BASE}/linea-tiempo?device=${encodeURIComponent(dev)}&horas=24`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const html = textoDiagnostico(await res.json());
+    diagCache[dev] = { t: Date.now(), html };
+    const sigue = animales.find(x => x.id === editingAnimalId);
+    if (sigue && sigue.collar === dev) txt.innerHTML = html;
+  } catch (_) {
+    if (!c) txt.textContent = 'No pude leer lo que ha pasado con este arete.';
+  }
+}
+function textoDiagnostico(d) {
+  const r = (d && d.resumen) || {}, ms = v => (v ? Date.parse(v) : null);
+  const L = [];
+  const EST = {
+    ok: ['var(--ok)', '● Reportando normal'],
+    sin_cielo: ['var(--sin-gps)', '◌ Prendido y al alcance, pero sin cielo'],
+    callado: ['var(--gris-sin)', '○ Callado'],
+    callado_sin_cielo: ['var(--gris-sin)', '○ Callado después de «sin GPS» (sin cielo espera hasta 4 h)'],
+    sin_datos: ['var(--gris-sin)', '— Sin datos en 24 h'],
+  }[r.estado] || ['var(--text-dim)', esc(r.estado || '—')];
+  L.push(`<span style="color:${EST[0]}">${EST[1]}</span>` + (r.ultima_senal ? ' · última señal ' + tiempoRelativo(ms(r.ultima_senal)) : ''));
+  const p0 = (d.posiciones || [])[0];
+  if (p0) L.push('Última posición ' + tiempoRelativo(ms(p0.ts)) + (p0.sats != null ? ' · ' + esc(p0.sats) + ' satélites' : ''));
+  if (r.ultimo_sin_gps) L.push('Último «sin GPS» ' + tiempoRelativo(ms(r.ultimo_sin_gps)) + ' · en 24 h: ' + esc(r.n_sin_gps || 0));
+  L.push(r.perdidos > 0 ? '<span style="color:var(--aviso)">' + esc(r.perdidos) + ' mensaje(s) salieron y no llegaron</span>'
+                        : 'Ningún mensaje perdido');
+  const cn = r.contador_nuevo || [];
+  if (cn.length) L.push('Se reinició (el arete o el gateway) ' + tiempoRelativo(ms(cn[0])) + (cn.length > 1 ? ' · ' + cn.length + ' veces' : ''));
+  const s = (d.salud || [])[0];
+  if (s) {
+    L.push('Plan: cada ' + esc(s.intervalo_min || '?') + ' min · prendido ' + formatearDuracion((s.uptime_min || 0) * 60)
+      + ' · acuses ' + esc(s.entrega_pct) + ' % · tomas sin GPS ' + esc(s.tomas_sin_fix) + ' · reinicios ' + esc(s.reinicios)
+      + (s.reinicios_anormales ? ' (' + esc(s.reinicios_anormales) + ' por falla)' : ''));
+  } else if (r.intervalo_min) {
+    // 🆕 2026-12-02: sin salud (el firmware del arete todavía no la manda), el ritmo que se espera de él y desde cuándo
+    //  se da por callado: lo mismo que decide el punto del mapa (backend/ritmo_arete.js).
+    const POR = { pila: 'por su pila', sin_cielo: 'lo último fue «sin GPS»: puede estar en su espera sin cielo',
+                  sin_dato: 'sin dato de pila' }[r.intervalo_de];
+    const cada = r.intervalo_min >= 60 && r.intervalo_min % 60 === 0 ? (r.intervalo_min / 60) + ' h' : r.intervalo_min + ' min';
+    L.push('<span style="opacity:.85">Se espera cada ' + esc(cada) + (POR ? ' (' + esc(POR) + ')' : '')
+      + (r.en_linea_min ? ' · «sin señal» después de ' + formatearDuracion(r.en_linea_min * 60) + ' callado' : '') + '</span>');
+  }
+  return L.join('<br>');
 }
 
 // 🆕 2026-08-27 — Estado del bloqueo de bienestar y el botón para levantarlo.
@@ -3296,6 +3376,9 @@ async function actualizarDesdeServidor() {
           a.sinGpsSats = c.sin_gps_sats != null ? c.sin_gps_sats : null;
           a.sinGpsHdop = c.sin_gps_hdop != null ? c.sin_gps_hdop : null;
           a.saludTs    = c.salud_ts ? new Date(c.salud_ts).getTime() : null;
+          // 🆕 2026-12-02: cuánto puede callar este equipo antes de «sin señal» (el arete, según su ritmo).
+          a.enLineaMin = c.en_linea_min != null && isFinite(Number(c.en_linea_min)) ? Number(c.en_linea_min) : null;
+          a.intervaloMin = c.intervalo_min != null && isFinite(Number(c.intervalo_min)) ? Number(c.intervalo_min) : null;
         }
       });
       // ⛔ CORREGIDO 2026-08-26: aquí se redibujaba el MAPA (renderAnimales) y los
