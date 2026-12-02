@@ -334,6 +334,64 @@
   .arete-marker { position: relative; width: 20px; height: 22px; }
   .arete-marker svg, .arete-lista svg { display: block; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.55)); }
   .arete-lista { flex-shrink: 0; display: flex; }
+  /* 🆕 2026-12-01 — PASO A PASO para asignar equipos (administrador) y ligarlos a un animal (ranchero).
+     Un proceso para collar y otro para arete GPS; la lista de abajo muestra los dos con filtros. */
+  .eq-entradas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .eq-entrada { background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 8px;
+                color: var(--text); font-family: var(--font-body); cursor: pointer;
+                display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .eq-entrada:hover, .eq-entrada.activa { border-color: var(--accent); }
+  .eq-entrada.activa { background: var(--accent-dim); }
+  .eq-entrada strong { font-size: 13px; }
+  .eq-entrada small { color: var(--text-dim); font-size: 11px; }
+  .eq-ic { display: flex; align-items: center; justify-content: center; width: 24px; height: 22px; flex-shrink: 0; }
+  .eq-ic svg { display: block; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.55)); }
+  .eq-bolita { display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+  .eq-asis { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; background: var(--bg); }
+  .eq-asis[hidden] { display: none; }
+  .eq-pasos { display: flex; gap: 5px; margin-bottom: 12px; }
+  .eq-paso { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+  .eq-paso.hecho { background: var(--accent); }
+  .eq-paso.actual { background: var(--accent); opacity: .5; }
+  .eq-titulo { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .eq-ayuda { color: var(--text-dim); font-size: 12px; line-height: 1.45; margin: 0 0 10px; }
+  .eq-asis input[type=text], .eq-asis select { width: 100%; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--border);
+                                               background: var(--panel-2); color: var(--text); font-family: var(--font-body); font-size: 13px; }
+  .eq-asis label.eq-campo { display: block; font-size: 11px; color: var(--text-dim); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .eq-asis input.eq-numero { font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .eq-revision { margin-top: 8px; font-size: 12.5px; display: grid; gap: 5px; }
+  .eq-revision div { display: flex; gap: 7px; align-items: flex-start; }
+  .eq-ok { color: var(--ok); } .eq-mal { color: var(--danger); }
+  .eq-aviso { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: var(--aviso-tinte); border: 1px solid var(--aviso); font-size: 12.5px; line-height: 1.45; }
+  .eq-aviso label { display: flex; gap: 8px; margin-top: 8px; cursor: pointer; align-items: center; }
+  .eq-error { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: var(--danger-tinte); border: 1px solid var(--danger); font-size: 12.5px; }
+  .eq-opciones { display: grid; gap: 7px; max-height: 300px; overflow-y: auto; }
+  .eq-opcion { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 9px;
+               cursor: pointer; background: var(--panel-2); font-size: 13px; }
+  .eq-opcion.sel { border-color: var(--accent); }
+  .eq-opcion input { accent-color: var(--accent); margin: 0; }
+  .eq-opcion .eq-txt { flex: 1; min-width: 0; }
+  .eq-opcion small, .eq-fila small { display: block; color: var(--text-dim); font-size: 11.5px; }
+  .eq-pestanas { display: flex; gap: 6px; margin-bottom: 10px; }
+  .eq-pestana { flex: 1; padding: 7px; border-radius: 7px; border: 1px solid var(--border); background: transparent;
+                color: var(--text-dim); font-family: var(--font-body); font-size: 12.5px; cursor: pointer; }
+  .eq-pestana.sel { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+  .eq-resumen { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 9px; background: var(--panel-2); margin: 6px 0 4px; font-size: 13px; }
+  .eq-resumen .eq-ic { transform: scale(1.7); margin: 6px 10px; }
+  .eq-botones { display: flex; gap: 8px; margin-top: 14px; }
+  .eq-listo { text-align: center; font-size: 14px; }
+  .eq-listo .eq-gran { font-size: 30px; }
+  .eq-sigue { background: var(--panel-2); border-radius: 9px; padding: 9px 11px; font-size: 12.5px; margin-top: 10px; line-height: 1.45; }
+  .eq-sigue ol { margin: 4px 0 0; padding-left: 18px; }
+  .eq-espera { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; background: var(--panel-2); margin-top: 10px; font-size: 12.5px; }
+  .eq-punto { width: 10px; height: 10px; border-radius: 50%; background: var(--aviso); flex-shrink: 0; animation: eq-late 1s infinite; }
+  @keyframes eq-late { 50% { opacity: .25; } }
+  .eq-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .eq-chip { padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+             font-family: var(--font-body); font-size: 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .eq-chip.sel { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+  .eq-fila { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px; background: var(--panel-2); margin-bottom: 6px; font-size: 13px; }
+  .eq-fila .eq-txt { flex: 1; min-width: 0; }
   .scroll-thin::-webkit-scrollbar { width: 6px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
@@ -552,16 +610,20 @@
     <button class="btn btn-primary" onclick="crearCuenta()" style="width:100%;">Crear cuenta</button>
     <p id="admin-msg" style="font-size:13px; text-align:center; margin-top:12px; display:none;"></p>
 
-    <p class="sec-title" style="margin-top:28px;">Asignar collar a un rancho</p>
-    <div class="field"><label>ID del collar (device)</label><input id="asig-device" type="text" placeholder="collar_01"/></div>
-    <div class="field"><label>Tipo de equipo</label><select id="asig-tipo"><option value="collar">Collar</option><option value="arete">Arete GPS</option></select></div>
-    <div class="field"><label>Correo del rancho dueño</label><input id="asig-dueno" type="email" placeholder="rancho@correo.com"/></div>
-    <button class="btn" onclick="asignarCollar()" style="width:100%;">Asignar collar</button>
-    <p id="asig-msg" style="font-size:13px; text-align:center; margin-top:12px; display:none;"></p>
+    <!-- 🆕 2026-12-01: PASO A PASO. Un proceso para collar (MENA-0001) y otro para arete GPS (MENA_0001). -->
+    <p class="sec-title" style="margin-top:28px;">Darle un equipo a un rancho</p>
+    <div class="eq-entradas">
+      <button type="button" class="eq-entrada" data-asis-admin="collar" onclick="asisAdminAbrir('collar')">
+        <span class="eq-ic" data-eq-icono="collar"></span><strong>Asignar collar</strong><small>con estímulo y cercas</small></button>
+      <button type="button" class="eq-entrada" data-asis-admin="arete" onclick="asisAdminAbrir('arete')">
+        <span class="eq-ic" data-eq-icono="arete"></span><strong>Asignar arete GPS</strong><small>solo ubicación, sin descarga</small></button>
+    </div>
+    <div class="eq-asis" id="asis-admin" hidden></div>
 
-    <p class="sec-title" style="margin-top:28px;">Collares asignados</p>
-    <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">Cada collar solo puede pertenecer a un rancho. Aquí puedes ver y quitar asignaciones para evitar duplicados.</p>
-    <div id="lista-collares" style="font-size:13px;">Escribe tu contraseña arriba para ver los collares.</div>
+    <p class="sec-title" style="margin-top:28px;">Equipos asignados</p>
+    <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">Cada equipo solo puede pertenecer a un rancho. Aquí puedes ver y quitar asignaciones para evitar duplicados.</p>
+    <div class="eq-chips" id="chips-admin"></div>
+    <div id="lista-collares" style="font-size:13px;">Escribe tu contraseña arriba para ver los equipos.</div>
 
     <p class="sec-title" style="margin-top:28px;">Cuentas existentes</p>
     <div id="lista-cuentas" style="font-size:13px;"></div>
@@ -830,11 +892,25 @@
 
       <!-- ANIMALES -->
       <div id="pane-animales" style="display:none">
-        <p class="sec-title">Registro de animales</p>
+        <!-- 🆕 2026-12-01: PASO A PASO para ponerle un equipo a un animal (un proceso por tipo) -->
+        <p class="sec-title">Ponerle equipo a un animal</p>
+        <div class="eq-entradas">
+          <button type="button" class="eq-entrada" data-asis-ranch="collar" onclick="asisRanchAbrir('collar')">
+            <span class="eq-ic" data-eq-icono="collar"></span><strong>Ligar collar</strong><small>a un animal</small></button>
+          <button type="button" class="eq-entrada" data-asis-ranch="arete" onclick="asisRanchAbrir('arete')">
+            <span class="eq-ic" data-eq-icono="arete"></span><strong>Ligar arete GPS</strong><small>a un animal</small></button>
+        </div>
+        <div class="eq-asis" id="asis-ranch" hidden></div>
+
+        <p class="sec-title" style="margin-top:16px">Registro de animales</p>
         <div id="animales-list"></div>
         <button class="btn" onclick="abrirNuevoAnimal()" style="margin-top:8px">
           + Registrar animal
         </button>
+
+        <p class="sec-title" style="margin-top:20px">Mis equipos</p>
+        <div class="eq-chips" id="chips-ranch"></div>
+        <div id="mis-equipos-list" style="font-size:13px"></div>
       </div>
 
       <!-- AGUAJES (puntos de agua) -->
@@ -963,7 +1039,7 @@
 
     <div id="modal-edit" style="display:none">
       <div class="field"><label>Nombre / apodo</label><input id="ed-nombre"/></div>
-      <div class="field"><label>ID del collar</label><input id="ed-collar" placeholder="collar_01"/></div>
+      <div class="field"><label>Equipo (collar o arete GPS)</label><input id="ed-collar" list="ed-equipos" autocomplete="off" placeholder="MENA-0001 o MENA_0001"/><datalist id="ed-equipos"></datalist></div>
       <div class="field"><label>Arete oficial (SINIIGA)</label><input id="ed-arete"/></div>
       <div class="field"><label>ID visual (se ve en el mapa)</label><input id="ed-idvisual" maxlength="8" placeholder="corto: 42, A-7, ROJA"/></div>
       <div class="modal-grid">
@@ -1137,9 +1213,11 @@ document.addEventListener('click', (e) => {
 
 function abrirAdmin() {
   document.getElementById('admin-screen').style.display = 'block';
+  eqIconosEntrada();   // 🆕 2026-12-01: iconos de «Asignar collar» / «Asignar arete GPS»
   const pass = document.getElementById('admin-pass');
   pass.oninput = () => {
     if (pass.value.length > 4) { listarCuentas(); listarCollaresAsignados(); }
+    if (AA.tipo) pintarAsisAdmin();
   };
 }
 function cerrarAdmin() { document.getElementById('admin-screen').style.display = 'none'; }
@@ -1178,37 +1256,197 @@ async function crearCuenta() {
   }
 }
 
-async function asignarCollar() {
-  const adminPass = document.getElementById('admin-pass').value;
-  const device = document.getElementById('asig-device').value.trim();
-  const dueno = document.getElementById('asig-dueno').value.trim();
-  const tipo = document.getElementById('asig-tipo').value === 'arete' ? 'arete' : 'collar';   // 🆕 2026-12-01
-  const msg = document.getElementById('asig-msg');
-  if (!adminPass || !device || !dueno) {
-    msg.textContent = 'Llena el ID del collar, el correo y la contraseña de admin';
-    msg.style.color = 'var(--danger)'; msg.style.display = 'block'; return;
+// ════════════════════════════════════════════════════════════
+//  🆕 2026-12-01 — EQUIPOS PASO A PASO (decisión de Gilberto)
+//  El tipo va en el nombre: collar = RRRR-NNNN (guion), arete GPS = RRRR_NNNN (guion bajo); cada tipo cuenta
+//  desde 0001 y el gateway escucha a los dos. Dos partes: el ADMINISTRADOR le da el equipo a un rancho (aquí) y el
+//  RANCHERO se lo pone a un animal (asistente de Animales, más abajo). Cada parte tiene un proceso para collar y otro
+//  para arete GPS; las listas muestran los dos con filtros. Al equipo siempre se le dice «arete GPS» para no
+//  confundirlo con el arete SINIIGA del animal.
+// ════════════════════════════════════════════════════════════
+const EQ_FORMATO = { collar: /^[A-Z]{4}-\d{4}$/, arete: /^[A-Z]{4}_\d{4}$/ };
+const EQ_EJEMPLO = { collar: 'MENA-0001', arete: 'MENA_0001' };
+function tipoDeNombreEquipo(d) {
+  return EQ_FORMATO.collar.test(d || '') ? 'collar' : EQ_FORMATO.arete.test(d || '') ? 'arete' : null;
+}
+// El tipo de una fila de equipo ({device, tipo}): manda el nombre; los nombres viejos usan la columna.
+function tipoDeEquipo(e) { return (tipoDeNombreEquipo(e.device) || e.tipo) === 'arete' ? 'arete' : 'collar'; }
+const eqTipo = t => t === 'arete' ? 'arete GPS' : 'collar';
+const eqTipoMay = t => t === 'arete' ? 'Arete GPS' : 'Collar';
+const eqTipos = t => t === 'arete' ? 'aretes GPS' : 'collares';
+function eqIcono(tipo, ancho) {
+  return tipo === 'arete' ? svgArete('#4ade80', '#ffffff', 'solid', 1, ancho || 18)
+                          : '<span class="eq-bolita" style="background:#4ade80"></span>';   // span: va dentro de <p> y <label>
+}
+function eqBarra(paso, total) {
+  let h = '<div class="eq-pasos">';
+  for (let i = 1; i <= total; i++) h += `<div class="eq-paso ${i < paso ? 'hecho' : i === paso ? 'actual' : ''}"></div>`;
+  return h + '</div>';
+}
+function eqSenal(ts) {
+  const t = ts ? Date.parse(ts) : NaN;
+  return isFinite(t) ? 'señal ' + tiempoRelativo(t) : 'sin señal todavía';
+}
+// Chips Todos / Collares / Aretes GPS con su cuenta. `alCambiar(valor)` repinta la lista.
+function eqChips(cont, lista, filtro, alCambiar) {
+  const n = t => lista.filter(e => t === 'todos' || tipoDeEquipo(e) === t).length;
+  const chico = t => t === 'arete' ? svgArete('#4ade80', '#ffffff', 'solid', 1, 11)
+                                   : '<span class="eq-bolita" style="width:10px;height:10px;border-width:1.5px;background:#4ade80;display:inline-block"></span>';
+  cont.innerHTML = [['todos', 'Todos', ''], ['collar', 'Collares', chico('collar')], ['arete', 'Aretes GPS', chico('arete')]]
+    .map(([v, t, ic]) => `<button type="button" class="eq-chip ${filtro === v ? 'sel' : ''}" data-v="${v}">${ic}${t} (${n(v)})</button>`).join('');
+  cont.querySelectorAll('.eq-chip').forEach(b => b.onclick = () => alCambiar(b.dataset.v));
+}
+// Repinta un asistente sin perder el cursor del campo en el que se está escribiendo.
+function eqRepintar(cont, html) {
+  const foco = document.activeElement && cont.contains(document.activeElement) ? document.activeElement.id : null;
+  const pos = foco ? document.activeElement.selectionStart : null;
+  cont.innerHTML = html;
+  if (foco) {
+    const el = document.getElementById(foco);
+    if (el) { el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (_) {} }
   }
+}
+// Pinta los iconos de los botones de entrada (HTML estático).
+function eqIconosEntrada() {
+  document.querySelectorAll('[data-eq-icono]').forEach(s => { s.innerHTML = eqIcono(s.dataset.eqIcono, 20); });
+}
+
+// ── ADMINISTRADOR: darle un equipo a un rancho ──
+let equiposAdmin = [], equiposAdminOk = false, cuentasAdmin = [], filtroEquiposAdmin = 'todos';   // Ok: la lista sí cargó
+const AA = { tipo: null, paso: 1, device: '', mover: false, dueno: null, enviando: false, error: '', resultado: null };
+function asisAdminAbrir(tipo) {
+  Object.assign(AA, { tipo, paso: 1, device: '', mover: false, dueno: null, enviando: false, error: '', resultado: null });
+  document.querySelectorAll('[data-asis-admin]').forEach(b => b.classList.toggle('activa', b.dataset.asisAdmin === tipo));
+  if (document.getElementById('admin-pass').value) { listarCuentas(); listarCollaresAsignados(); }
+  pintarAsisAdmin();
+  const inp = document.getElementById('aa-device'); if (inp) inp.focus();
+}
+function asisAdminCerrar() {
+  AA.tipo = null;
+  document.querySelectorAll('[data-asis-admin]').forEach(b => b.classList.remove('activa'));
+  pintarAsisAdmin();
+}
+function pintarAsisAdmin() {
+  const c = document.getElementById('asis-admin');
+  if (!c) return;
+  c.hidden = !AA.tipo;
+  if (!AA.tipo) { c.innerHTML = ''; return; }
+  const t = eqTipo(AA.tipo), T = eqTipoMay(AA.tipo), ic = `<span class="eq-ic">${eqIcono(AA.tipo, 18)}</span>`;
+  const pass = document.getElementById('admin-pass').value;
+  const ya = equiposAdmin.find(e => e.device === AA.device);
+  const nombreRancho = r => r ? (r.rancho || r.correo) : '';
+  let h = AA.paso <= 3 ? eqBarra(AA.paso, 3) : '';
+  if (AA.paso === 1) {
+    const formato = EQ_FORMATO[AA.tipo].test(AA.device);
+    const otro = !formato && tipoDeNombreEquipo(AA.device);
+    h += `<p class="eq-titulo">${ic} Paso 1 de 3 · ¿Qué número trae el ${t}?</p>
+      <p class="eq-ayuda">Es el número con que se programó: 4 letras del rancho, <b>${AA.tipo === 'arete' ? 'guion bajo' : 'guion'}</b> y 4 números,
+        como <b>${EQ_EJEMPLO[AA.tipo]}</b>. Los ${eqTipos(AA.tipo)} cuentan desde el 0001, aparte de los ${eqTipos(AA.tipo === 'arete' ? 'collar' : 'arete')}.</p>
+      <input type="text" class="eq-numero" id="aa-device" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="${EQ_EJEMPLO[AA.tipo]}" value="${esc(AA.device)}">
+      <div class="eq-revision">`;
+    if (AA.device) {
+      if (formato) h += `<div><span class="eq-ok">✓</span><span>Es un número de ${t} bien escrito.</span></div>`;
+      else if (otro) h += `<div><span class="eq-mal">✗</span><span><b>${esc(AA.device)}</b> es número de <b>${eqTipo(otro)}</b>
+          (lleva ${otro === 'arete' ? 'guion bajo' : 'guion'}). Un ${t} se escribe así:
+          <b>${esc(AA.device.slice(0, 4) + (AA.tipo === 'arete' ? '_' : '-') + AA.device.slice(5))}</b>.</span></div>`;
+      else h += `<div><span class="eq-mal">✗</span><span>Debe verse así: <b>${EQ_EJEMPLO[AA.tipo]}</b>
+          (4 letras, ${AA.tipo === 'arete' ? 'guion bajo' : 'guion'}, 4 números).</span></div>`;
+      if (formato && !ya && pass && equiposAdminOk) h += `<div><span class="eq-ok">✓</span><span>Está libre: ningún rancho lo tiene.</span></div>`;
+      else if (formato && pass && !equiposAdminOk) h += `<div><span style="color:var(--aviso)">…</span><span>No pude revisar la lista de equipos; si ya es de otro rancho, te aviso al asignar.</span></div>`;
+    }
+    h += '</div>';
+    if (!pass) h += '<div class="eq-aviso">Primero escribe arriba tu contraseña de administrador.</div>';
+    if (formato && ya) {
+      h += `<div class="eq-aviso">⚠ <b>${esc(ya.device)}</b> ya es ${eqTipo(tipoDeEquipo(ya))} de <b>${esc(ya.rancho || ya.dueno)}</b>${ya.animal ? ` (lo trae ${esc(ya.animal)})` : ''}.
+        Si sigues, se lo quitas a ese rancho.
+        <label><input type="checkbox" id="aa-mover" ${AA.mover ? 'checked' : ''}> Sí, quiero moverlo</label></div>`;
+    }
+    if (AA.error) h += `<div class="eq-error">${esc(AA.error)}</div>`;
+    const puede = !!pass && formato && (!ya || AA.mover);
+    h += `<div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="cancelar">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acc="sig" ${puede ? '' : 'disabled'}>Siguiente</button></div>`;
+  } else if (AA.paso === 2) {
+    h += `<p class="eq-titulo">${ic} Paso 2 de 3 · ¿A qué rancho va?</p>
+      <p class="eq-ayuda">Escoge la cuenta del rancho. Si no está, créala primero arriba.</p>`;
+    if (!cuentasAdmin.length) h += '<div class="eq-aviso">Todavía no hay cuentas de rancho.</div>';
+    h += '<div class="eq-opciones">' + cuentasAdmin.map((r, i) => {
+      const suyos = equiposAdmin.filter(e => e.dueno === r.correo);
+      const nc = suyos.filter(e => tipoDeEquipo(e) === 'collar').length, na = suyos.length - nc;
+      const letras = [...new Set(suyos.map(e => tipoDeNombreEquipo(e.device) ? e.device.slice(0, 4) : null).filter(Boolean))];
+      return `<label class="eq-opcion ${AA.dueno === r.correo ? 'sel' : ''}"><input type="radio" name="aa-rancho" value="${i}" ${AA.dueno === r.correo ? 'checked' : ''}>
+        <span class="eq-txt"><b>${esc(nombreRancho(r))}</b><small>${esc(r.correo)} · ${nc} collar${nc === 1 ? '' : 'es'} · ${na} arete${na === 1 ? '' : 's'} GPS${letras.length ? ' · letras ' + esc(letras.join(', ')) : ''}</small></span></label>`;
+    }).join('') + '</div>';
+    let puede = !!AA.dueno;
+    if (AA.dueno) {
+      const r = cuentasAdmin.find(x => x.correo === AA.dueno);
+      const letras = [...new Set(equiposAdmin.filter(e => e.dueno === AA.dueno && tipoDeNombreEquipo(e.device)).map(e => e.device.slice(0, 4)))];
+      const pre = AA.device.slice(0, 4);
+      if (ya && ya.dueno === AA.dueno) { h += `<div class="eq-aviso">${esc(AA.device)} ya es de ${esc(nombreRancho(r))}: no cambia nada.</div>`; puede = false; }
+      else if (letras.length && !letras.includes(pre))
+        h += `<div class="eq-aviso">⚠ Los equipos de ${esc(nombreRancho(r))} empiezan con <b>${esc(letras.join(', '))}</b> y este empieza con <b>${esc(pre)}</b>.
+          El gateway del rancho solo escucha los que empiezan con sus 4 letras: así no se va a ver.</div>`;
+      else if (!letras.length)
+        h += `<div class="eq-aviso">Es el primer equipo de ${esc(nombreRancho(r))}: su gateway tiene que usar las letras <b>${esc(pre)}</b>.</div>`;
+    }
+    h += `<div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="atras">Atrás</button>
+      <button type="button" class="btn btn-primary" data-acc="sig" ${puede ? '' : 'disabled'}>Siguiente</button></div>`;
+  } else if (AA.paso === 3) {
+    const r = cuentasAdmin.find(x => x.correo === AA.dueno);
+    h += `<p class="eq-titulo">${ic} Paso 3 de 3 · Revisa y asigna</p>
+      <div class="eq-resumen">${ic}<span><b>${T} ${esc(AA.device)}</b><br>para <b>${esc(nombreRancho(r) || AA.dueno)}</b>
+        ${ya ? `<br><small style="color:var(--aviso)">antes era de ${esc(ya.rancho || ya.dueno)}</small>` : ''}</span></div>`;
+    if (AA.error) h += `<div class="eq-error">${esc(AA.error)}</div>`;
+    h += `<div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="atras" ${AA.enviando ? 'disabled' : ''}>Atrás</button>
+      <button type="button" class="btn btn-primary" data-acc="asignar" ${AA.enviando ? 'disabled' : ''}>${AA.enviando ? 'Asignando…' : 'Asignar ' + t}</button></div>`;
+  } else {
+    const r = AA.resultado || {};
+    h += `<div class="eq-listo"><div class="eq-gran">✅</div><b>${T} ${esc(AA.device)} asignado a ${esc(r.rancho || AA.dueno)}</b></div>
+      <div class="eq-sigue">Lo que sigue:<ol>
+        <li>El gateway de ${esc(r.rancho || 'ese rancho')} lo agrega a su lista en máximo 10 min.</li>
+        <li>El ranchero entra a <b>Animales → Ligar ${t}</b> y se lo pone a un animal.</li></ol></div>
+      <div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="cancelar">Terminar</button>
+        <button type="button" class="btn btn-primary" data-acc="otro">Asignar otro ${t}</button></div>`;
+  }
+  eqRepintar(c, h);
+  const inp = c.querySelector('#aa-device');
+  if (inp) inp.oninput = () => {
+    AA.device = inp.value.toUpperCase().replace(/\s/g, ''); AA.mover = false; AA.error = '';
+    pintarAsisAdmin();
+  };
+  const mov = c.querySelector('#aa-mover'); if (mov) mov.onchange = () => { AA.mover = mov.checked; pintarAsisAdmin(); };
+  c.querySelectorAll('input[name=aa-rancho]').forEach(r => r.onchange = () => {
+    const cta = cuentasAdmin[+r.value]; AA.dueno = cta ? cta.correo : null; pintarAsisAdmin();
+  });
+  c.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => {
+    const acc = b.dataset.acc;
+    if (acc === 'sig') { AA.paso++; AA.error = ''; }
+    else if (acc === 'atras') { AA.paso--; AA.error = ''; }
+    else if (acc === 'cancelar') return asisAdminCerrar();
+    else if (acc === 'otro') return asisAdminAbrir(AA.tipo);
+    else if (acc === 'asignar') return asisAdminAsignar();
+    pintarAsisAdmin();
+  });
+}
+async function asisAdminAsignar() {
+  const adminPass = document.getElementById('admin-pass').value;
+  AA.enviando = true; AA.error = ''; pintarAsisAdmin();
   try {
     const res = await fetch(`${API_BASE}/admin/asignar-collar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
-      body: JSON.stringify({ device, dueno, tipo })
+      body: JSON.stringify({ device: AA.device, dueno: AA.dueno, tipo: AA.tipo, mover: AA.mover })
     });
-    const data = await res.json();
-    if (res.ok) {
-      msg.textContent = '✅ ' + (tipo === 'arete' ? 'Arete GPS ' : 'Collar ') + device + ' asignado a ' + dueno;
-      msg.style.color = 'var(--accent)';
-      document.getElementById('asig-device').value = '';
-      document.getElementById('asig-dueno').value = '';
-      listarCollaresAsignados();
-    } else {
-      msg.textContent = '⚠ ' + (data.error || 'No se pudo asignar');
-      msg.style.color = 'var(--danger)';
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) { AA.resultado = data; AA.paso = 4; listarCollaresAsignados(); }
+    else if (res.status === 409 && data.motivo === 'ya_asignado') {
+      // Alguien lo asignó mientras tanto: de vuelta al paso 1, que ya muestra a quién es y pide confirmar.
+      AA.error = data.error; AA.paso = 1; AA.mover = false; await listarCollaresAsignados();
     }
-    msg.style.display = 'block';
-  } catch(e) {
-    msg.textContent = 'Error de conexión'; msg.style.color = 'var(--danger)'; msg.style.display = 'block';
-  }
+    else if (res.status === 403) AA.error = 'La contraseña de administrador no es correcta.';
+    else AA.error = data.error || ('No se pudo asignar (error ' + res.status + ').');
+  } catch (e) { AA.error = 'Error de conexión. Revisa el internet e inténtalo otra vez.'; }
+  AA.enviando = false; pintarAsisAdmin();
 }
 
 async function listarCuentas() {
@@ -1220,6 +1458,8 @@ async function listarCuentas() {
     });
     if (res.ok) {
       const cuentas = await res.json();
+      cuentasAdmin = Array.isArray(cuentas) ? cuentas : [];   // 🆕 2026-12-01: el paso 2 del asistente escoge de aquí
+      if (AA.tipo && AA.paso === 2) pintarAsisAdmin();
       const cont = document.getElementById('lista-cuentas');
       cont.innerHTML = cuentas.length
         ? cuentas.map(u => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--panel); border-radius:8px; margin-bottom:6px;">
@@ -1260,29 +1500,42 @@ async function listarCollaresAsignados() {
       headers: { 'x-admin-password': adminPass }
     });
     if (res.ok) {
-      const collares = await res.json();
-      cont.innerHTML = collares.length
-        ? collares.map(c => `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--panel); border-radius:8px; margin-bottom:6px;">
-              <div>
-                <strong>${esc(c.device)}</strong>${c.tipo === 'arete' ? ' <span style="color:var(--text-dim)">· arete GPS</span>' : ''}<br>
-                <span style="color:var(--text-dim)">${esc(c.rancho || '(rancho sin nombre)')} — ${esc(c.dueno)}</span>
-              </div>
-              <button class="btn" style="padding:6px 12px; font-size:12px; color:var(--danger); border-color:var(--danger);" onclick="quitarAsignacionCollar(${esc(JSON.stringify(c.device))})">Quitar</button>
-            </div>`).join('')
-        : '<p style="color:var(--text-dim)">Ningún collar asignado todavía.</p>';
+      const lista = await res.json();
+      equiposAdmin = Array.isArray(lista) ? lista : []; equiposAdminOk = true;
+      pintarEquiposAdmin();
+      if (AA.tipo && AA.paso <= 2) pintarAsisAdmin();   // el paso 1 avisa si el número ya es de alguien
     } else {
+      equiposAdmin = []; equiposAdminOk = false;
+      document.getElementById('chips-admin').innerHTML = '';
       cont.innerHTML = '<p style="color:var(--danger)">Contraseña de admin incorrecta.</p>';
     }
   } catch(e) {
+    equiposAdminOk = false;
     cont.innerHTML = '<p style="color:var(--danger)">Error de conexión.</p>';
   }
+}
+// 🆕 2026-12-01: collares y aretes GPS juntos, con filtro, su animal y su última señal.
+function pintarEquiposAdmin() {
+  const cont = document.getElementById('lista-collares');
+  eqChips(document.getElementById('chips-admin'), equiposAdmin, filtroEquiposAdmin,
+          v => { filtroEquiposAdmin = v; pintarEquiposAdmin(); });
+  const l = equiposAdmin.filter(e => filtroEquiposAdmin === 'todos' || tipoDeEquipo(e) === filtroEquiposAdmin);
+  cont.innerHTML = l.length
+    ? l.map(c => {
+        const t = tipoDeEquipo(c);
+        return `<div class="eq-fila"><span class="eq-ic">${eqIcono(t, 18)}</span>
+          <div class="eq-txt"><b>${esc(c.device)}</b> · ${eqTipoMay(t)}
+            <small>${esc(c.rancho || '(rancho sin nombre)')} — ${esc(c.dueno)} · ${c.animal ? 'en ' + esc(c.animal) : 'sin animal'} · ${eqSenal(c.ultima_senal)}</small></div>
+          <button class="btn btn-sm" style="color:var(--danger); border-color:var(--danger);" onclick="quitarAsignacionCollar(${esc(JSON.stringify(c.device))})">Quitar</button>
+        </div>`;
+      }).join('')
+    : `<p style="color:var(--text-dim)">${equiposAdmin.length ? 'No hay equipos de este tipo.' : 'Ningún equipo asignado todavía.'}</p>`;
 }
 
 async function quitarAsignacionCollar(device) {
   const adminPass = document.getElementById('admin-pass').value;
   if (!adminPass) return;
-  if (!confirm(`¿Quitar la asignación del collar ${device}?\n\nEl collar quedará libre para asignarlo a otro rancho.`)) return;
+  if (!confirm(`¿Quitar la asignación de ${device}?\n\nEl equipo quedará libre para asignarlo a otro rancho.`)) return;
   try {
     const res = await fetch(`${API_BASE}/admin/asignar-collar/${encodeURIComponent(device)}`, {
       method: 'DELETE',
@@ -1542,7 +1795,9 @@ function estadoConexion(a) {
 
 // 🆕 2026-12-01 — ARETE GPS. El tipo de equipo viene del servidor (collar_dueno.tipo: 'collar' | 'arete');
 //  sin el dato (servidor viejo) todo se pinta como collar, igual que antes.
-function esArete(a) { return !!a && a.tipoEquipo === 'arete'; }
+// 🆕 2026-12-01: también por el nombre (RRRR_NNNN = arete GPS), para que el icono sea el correcto aun antes de que
+//  el servidor diga el tipo (p. ej. justo después de cambiarle el equipo en «Editar perfil»).
+function esArete(a) { return !!a && (a.tipoEquipo === 'arete' || EQ_FORMATO.arete.test(a.collar || '')); }
 // Bandera de 20 × 22 (viewBox) con pestaña redonda, su agujero y los dos paneles. El borde se dibuja primero
 // y más grueso, y el relleno encima, para que la unión de pestaña y cuerpo no marque raya.
 function svgArete(color, borde, estilo, opacidad, ancho) {
@@ -1575,7 +1830,9 @@ function renderAnimales() {
     // depender solo de la opacidad (que a 18 px nadie nota).
     const est = estadoConexion(a);
     const color = est === 'sin' ? '#6b7280' : (lote ? lote.color : '#4ade80');
-    const borderColor = a.estado === 'shock' ? '#f87171' : a.estado === 'warn' ? '#fbbf24' : 'white';
+    // 🆕 2026-12-01: '#ffffff' y no 'white': safeColor solo acepta hex y cambiaba 'white' por su verde de
+    //  respaldo, así que la bolita en estado normal tenía el borde del mismo verde que el relleno.
+    const borderColor = a.estado === 'shock' ? '#f87171' : a.estado === 'warn' ? '#fbbf24' : '#ffffff';
     // "buscando" no es "sin señal": se ve atenuado pero conserva su color, para no
     // dar el susto de un ganado gris al abrir la app.
     //  🆕 punto 18: «sin GPS» conserva el color del lote con borde PUNTEADO: el collar vive, pero el
@@ -2165,6 +2422,196 @@ function renderAnimalesList() {
   }).join('');
 }
 
+// ── 🆕 2026-12-01 RANCHERO: ponerle un equipo a un animal, paso a paso, y «Mis equipos» ──
+let misEquipos = [], misEquiposCargados = false, misEquiposError = false, filtroMisEquipos = 'todos', relojRanch = null;
+const RR = { tipo: null, paso: 1, device: null, modo: 'tengo', animalId: null,
+             nuevo: { nombre: '', arete: '', lote: '' }, enviando: false, error: '', ligadoEn: 0, llego: false };
+async function cargarMisEquipos() {
+  try {
+    const res = await authFetch(`${API_BASE}/mis-equipos`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const l = await res.json();
+    misEquipos = Array.isArray(l) ? l : [];
+    misEquiposCargados = true; misEquiposError = false;
+    pintarMisEquipos();
+    llenarListaEquiposPerfil();
+    return true;
+  } catch (_) {
+    // Sin conexión (o un servidor sin la ruta): se dice, con «Reintentar», en vez de quedarse en «Cargando…».
+    misEquiposError = !misEquiposCargados;
+    pintarMisEquipos();
+    if (RR.tipo && RR.paso === 1) pintarAsisRanch();
+    return false;
+  }
+}
+const EQ_SIN_LISTA = 'No pude cargar tus equipos. Revisa la conexión e '
+  + '<button type="button" class="btn btn-sm" style="display:inline-flex" onclick="reintentarMisEquipos()">inténtalo otra vez</button>';
+function reintentarMisEquipos() {
+  misEquiposError = false; pintarMisEquipos(); if (RR.tipo && RR.paso === 1) pintarAsisRanch();
+  cargarMisEquipos().then(() => { if (RR.tipo && RR.paso === 1) pintarAsisRanch(); });
+}
+// El animal (en este tablero) que trae ese equipo. El tablero va un paso adelante del servidor al ligar.
+const animalConEquipo = d => animales.find(a => a.collar === d);
+function pintarMisEquipos() {
+  const cont = document.getElementById('mis-equipos-list');
+  if (!cont) return;
+  eqChips(document.getElementById('chips-ranch'), misEquipos, filtroMisEquipos, v => { filtroMisEquipos = v; pintarMisEquipos(); });
+  const l = misEquipos.filter(e => filtroMisEquipos === 'todos' || tipoDeEquipo(e) === filtroMisEquipos);
+  cont.innerHTML = l.length
+    ? l.map(e => {
+        const t = tipoDeEquipo(e), a = animalConEquipo(e.device);
+        return `<div class="eq-fila"><span class="eq-ic">${eqIcono(t, 18)}</span>
+          <div class="eq-txt"><b>${a ? esc(a.nombre) : 'Libre'}</b> · ${eqTipoMay(t)} ${esc(e.device)}
+            <small>${a ? (a.arete ? 'arete SINIIGA ' + esc(a.arete) + ' · ' : '') : 'falta ponérselo a un animal · '}${eqSenal(e.ultima_senal)}</small></div></div>`;
+      }).join('')
+    : `<p style="color:var(--text-dim)">${misEquiposError ? EQ_SIN_LISTA : !misEquiposCargados ? 'Cargando…'
+        : misEquipos.length ? 'No tienes equipos de este tipo.' : 'Todavía no tienes equipos: tu proveedor te los asigna.'}</p>`;
+}
+// «Editar perfil»: el campo de equipo sugiere los del rancho (se puede seguir escribiendo).
+function llenarListaEquiposPerfil() {
+  const dl = document.getElementById('ed-equipos');
+  if (dl) dl.innerHTML = misEquipos.map(e => `<option value="${esc(e.device)}">${eqTipoMay(tipoDeEquipo(e))}</option>`).join('');
+}
+function asisRanchAbrir(tipo) {
+  clearInterval(relojRanch);
+  Object.assign(RR, { tipo, paso: 1, device: null, modo: 'tengo', animalId: null,
+                      nuevo: { nombre: '', arete: '', lote: lotes.length ? String(lotes[0].id) : '' },
+                      enviando: false, error: '', ligadoEn: 0, llego: false });
+  document.querySelectorAll('[data-asis-ranch]').forEach(b => b.classList.toggle('activa', b.dataset.asisRanch === tipo));
+  pintarAsisRanch();
+  cargarMisEquipos().then(() => { if (RR.tipo && RR.paso === 1) pintarAsisRanch(); });
+}
+function asisRanchCerrar() {
+  clearInterval(relojRanch);
+  RR.tipo = null;
+  document.querySelectorAll('[data-asis-ranch]').forEach(b => b.classList.remove('activa'));
+  pintarAsisRanch();
+}
+function pintarAsisRanch() {
+  const c = document.getElementById('asis-ranch');
+  if (!c) return;
+  c.hidden = !RR.tipo;
+  if (!RR.tipo) { c.innerHTML = ''; return; }
+  const t = eqTipo(RR.tipo), T = eqTipoMay(RR.tipo), ic = `<span class="eq-ic">${eqIcono(RR.tipo, 18)}</span>`;
+  let h = eqBarra(RR.paso, 3);
+  if (RR.paso === 1) {
+    const libres = misEquipos.filter(e => tipoDeEquipo(e) === RR.tipo && !animalConEquipo(e.device));
+    if (RR.device && !libres.some(e => e.device === RR.device)) RR.device = null;
+    h += `<p class="eq-titulo">${ic} Paso 1 de 3 · Escoge el ${t}</p>
+      <p class="eq-ayuda">Estos son tus ${eqTipos(RR.tipo)} que todavía no traen animal.</p>`;
+    if (misEquiposError) h += `<div class="eq-error">${EQ_SIN_LISTA}</div>`;
+    else if (!misEquiposCargados) h += '<p class="eq-ayuda">Cargando tus equipos…</p>';
+    else if (!libres.length) h += `<div class="eq-aviso">No tienes ${eqTipos(RR.tipo)} libres. Pídele a tu proveedor que te asigne uno.</div>`;
+    else h += '<div class="eq-opciones">' + libres.map(e => `<label class="eq-opcion ${RR.device === e.device ? 'sel' : ''}">
+        <input type="radio" name="rr-equipo" value="${esc(e.device)}" ${RR.device === e.device ? 'checked' : ''}>
+        <span class="eq-ic">${eqIcono(RR.tipo, 18)}</span>
+        <span class="eq-txt"><b>${esc(e.device)}</b><small>${e.ultima_senal ? eqSenal(e.ultima_senal) : 'sin señal todavía (normal si es nuevo)'}</small></span></label>`).join('') + '</div>';
+    h += `<div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="cancelar">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acc="sig" ${RR.device ? '' : 'disabled'}>Siguiente</button></div>`;
+  } else if (RR.paso === 2) {
+    h += `<p class="eq-titulo">${ic} Paso 2 de 3 · ¿A qué animal?</p>
+      <div class="eq-pestanas"><button type="button" class="eq-pestana ${RR.modo === 'tengo' ? 'sel' : ''}" data-modo="tengo">Uno que ya tengo</button>
+        <button type="button" class="eq-pestana ${RR.modo === 'nuevo' ? 'sel' : ''}" data-modo="nuevo">Uno nuevo</button></div>`;
+    let puede;
+    if (RR.modo === 'tengo') {
+      const lista = animales.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { numeric: true }));
+      h += lista.length ? '<div class="eq-opciones">' + lista.map(a => {
+          const trae = a.collar && a.collar !== 'collar_??' ? a.collar : null;
+          return `<label class="eq-opcion ${RR.animalId === a.id ? 'sel' : ''}"><input type="radio" name="rr-animal" value="${a.id}" ${RR.animalId === a.id ? 'checked' : ''}>
+            <span class="eq-txt"><b>${esc(a.nombre)}</b><small>${a.arete ? 'arete SINIIGA ' + esc(a.arete) + ' · ' : ''}${trae
+              ? `ya trae ${eqTipo(esArete(a) ? 'arete' : 'collar')} ${esc(trae)}: se lo cambias` : 'sin equipo'}</small></span></label>`;
+        }).join('') + '</div>'
+        : '<div class="eq-aviso">Todavía no tienes animales registrados: usa «Uno nuevo».</div>';
+      puede = animales.some(a => a.id === RR.animalId);
+    } else {
+      h += `<label class="eq-campo" for="rr-nombre">Nombre o apodo</label>
+        <input type="text" id="rr-nombre" maxlength="40" placeholder="La Pinta" value="${esc(RR.nuevo.nombre)}">
+        <label class="eq-campo" for="rr-arete">Número de arete SINIIGA</label>
+        <input type="text" id="rr-arete" maxlength="30" placeholder="0519 0020" value="${esc(RR.nuevo.arete)}">
+        <label class="eq-campo" for="rr-lote">Lote</label>
+        <select id="rr-lote">${lotes.length ? lotes.map(l => `<option value="${l.id}" ${String(l.id) === RR.nuevo.lote ? 'selected' : ''}>${esc(l.nombre)}</option>`).join('')
+                                           : '<option value="">(sin lote)</option>'}</select>
+        <p class="eq-ayuda" style="margin-top:8px">Raza, sexo, peso y lo demás los llenas después en «Editar perfil».</p>`;
+      puede = RR.nuevo.nombre.trim() !== '';
+    }
+    if (RR.error) h += `<div class="eq-error">${esc(RR.error)}</div>`;
+    h += `<div class="eq-botones"><button type="button" class="btn btn-ghost" data-acc="atras" ${RR.enviando ? 'disabled' : ''}>Atrás</button>
+      <button type="button" class="btn btn-primary" data-acc="ligar" ${puede && !RR.enviando ? '' : 'disabled'}>${RR.enviando ? 'Guardando…' : 'Ligar ' + t}</button></div>`;
+  } else {
+    const a = animales.find(x => x.id === RR.animalId);
+    const nombre = a ? a.nombre : '';
+    h += `<p class="eq-titulo">${ic} Paso 3 de 3 · ${RR.tipo === 'arete' ? 'Colócale el arete GPS' : 'Ponle el collar'}</p>
+      <p class="eq-ayuda">${RR.tipo === 'arete'
+        ? 'Ponle el arete GPS en la oreja y déjalo afuera, con cielo abierto. Su primera posición tarda hasta 5 min; después manda una cada 15 min. Si le falta sol, se espacia solo (cada hora y luego cada 3 h) para no quedarse sin pila. No da descarga: si se sale de la cerca, solo avisa.'
+        : 'Ponle el collar al animal. En cuanto mande su primera posición aparece en el mapa.'}</p>
+      <div class="eq-resumen">${ic}<span><b>${esc(nombre)}</b><br>${T} ${esc(RR.device)}</span></div>
+      ${RR.llego
+        ? `<div class="eq-espera"><span class="eq-ok">✓</span><span><b>Ya está mandando señal.</b> ${esc(nombre)} aparece en el mapa con su ${RR.tipo === 'arete' ? 'bandera' : 'bolita'}.</span></div>`
+        : `<div class="eq-espera"><span class="eq-punto"></span><span>Esperando su primera señal… <small style="color:var(--text-dim)">(puedes cerrar: aparecerá sola en el mapa)</small></span></div>`}
+      <div class="eq-botones"><button type="button" class="btn btn-primary" data-acc="cancelar">${RR.llego ? 'Listo' : 'Cerrar'}</button></div>`;
+  }
+  eqRepintar(c, h);
+  c.querySelectorAll('input[name=rr-equipo]').forEach(r => r.onchange = () => { RR.device = r.value; pintarAsisRanch(); });
+  c.querySelectorAll('input[name=rr-animal]').forEach(r => r.onchange = () => { RR.animalId = Number(r.value); pintarAsisRanch(); });
+  c.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { RR.modo = b.dataset.modo; RR.error = ''; pintarAsisRanch(); });
+  const nn = c.querySelector('#rr-nombre');
+  if (nn) {
+    nn.oninput = () => { RR.nuevo.nombre = nn.value; const b = c.querySelector('[data-acc=ligar]'); if (b) b.disabled = !nn.value.trim() || RR.enviando; };
+    c.querySelector('#rr-arete').oninput = e => { RR.nuevo.arete = e.target.value; };
+    c.querySelector('#rr-lote').onchange = e => { RR.nuevo.lote = e.target.value; };
+  }
+  c.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => {
+    const acc = b.dataset.acc;
+    if (acc === 'sig') RR.paso++;
+    else if (acc === 'atras') { RR.paso--; RR.error = ''; }
+    else if (acc === 'cancelar') return asisRanchCerrar();
+    else if (acc === 'ligar') return asisRanchLigar();
+    pintarAsisRanch();
+  });
+}
+async function asisRanchLigar() {
+  RR.enviando = true; RR.error = ''; pintarAsisRanch();
+  let a;
+  if (RR.modo === 'tengo') {
+    a = animales.find(x => x.id === RR.animalId);
+    if (!a) { RR.enviando = false; RR.error = 'No encontré ese animal; vuelve a escogerlo.'; return pintarAsisRanch(); }
+    const antes = { collar: a.collar, tipoEquipo: a.tipoEquipo };
+    a.collar = RR.device; a.tipoEquipo = RR.tipo;
+    if (await guardarAnimalEnServidor(a) === false) {
+      Object.assign(a, antes);
+      RR.enviando = false; RR.error = 'No se guardó en el servidor. Inténtalo otra vez.'; return pintarAsisRanch();
+    }
+  } else {
+    // Igual que «Registrar animal» (guardarAnimal), con el equipo ya puesto. Sin posición todavía: el punto
+    //  provisional cerca del centro es el mismo que usa el registro normal hasta que llega la primera.
+    const lote = parseInt(RR.nuevo.lote);
+    a = { id: Date.now(), nombre: RR.nuevo.nombre.trim() || 'Sin nombre', collar: RR.device, arete: RR.nuevo.arete.trim(),
+          id_visual: '', peso: 0, edad: 0, raza: '', sexo: '', lote: Number.isFinite(lote) ? lote : null, notas: '',
+          estado: 'ok', actividad: 0, bateria: 100, tipoEquipo: RR.tipo,
+          lat: CENTRO[0] + (Math.random() - .5) * 0.01, lng: CENTRO[1] + (Math.random() - .5) * 0.01 };
+    animales.push(a);
+    if (await guardarAnimalEnServidor(a) === false) {
+      const i = animales.indexOf(a); if (i >= 0) animales.splice(i, 1);
+      RR.enviando = false; RR.error = 'No se guardó en el servidor. Inténtalo otra vez.'; return pintarAsisRanch();
+    }
+  }
+  renderAnimales(); renderAnimalesList(); renderLotes();
+  Object.assign(RR, { animalId: a.id, paso: 3, enviando: false, ligadoEn: Date.now(), llego: false });
+  pintarMisEquipos(); pintarAsisRanch();
+  clearInterval(relojRanch);
+  revisarPrimeraSenal();
+  relojRanch = setInterval(revisarPrimeraSenal, 15000);
+}
+// Paso 3: ¿ya llegó señal del equipo? Una señal de hasta 20 min antes de ligarlo también cuenta (ya estaba prendido).
+async function revisarPrimeraSenal() {
+  if (!RR.tipo || RR.paso !== 3) { clearInterval(relojRanch); return; }
+  await cargarMisEquipos();
+  if (!RR.tipo || RR.paso !== 3) return;
+  const e = misEquipos.find(x => x.device === RR.device);
+  const ts = e && e.ultima_senal ? Date.parse(e.ultima_senal) : NaN;
+  if (isFinite(ts) && ts >= RR.ligadoEn - 20 * 60 * 1000) { RR.llego = true; clearInterval(relojRanch); pintarAsisRanch(); }
+}
+
 // Color e icono de batería según nivel
 function bateriaColor(pct) {
   if (pct == null) return 'var(--text-dim)';
@@ -2339,6 +2786,7 @@ function abrirNuevoAnimal() {
   document.getElementById('modal-collar').textContent = '';
   ['ed-nombre','ed-collar','ed-arete','ed-idvisual','ed-peso','ed-edad','ed-notas'].forEach(i=>document.getElementById(i).value='');
   refreshCercaLoteSelect();
+  cargarMisEquipos();   // 🆕 2026-12-01: sugiere los equipos del rancho en el campo «Equipo»
   document.getElementById('modal-animal').classList.add('open');
 }
 
@@ -2357,6 +2805,7 @@ function editarAnimal() {
   document.getElementById('ed-sexo').value = a.sexo;
   document.getElementById('ed-notas').value = a.notas;
   refreshCercaLoteSelect();
+  cargarMisEquipos();   // 🆕 2026-12-01: sugiere los equipos del rancho en el campo «Equipo»
   document.getElementById('ed-lote').value = a.lote;
 }
 
@@ -2588,6 +3037,7 @@ function showTab(t) {
   if (t === 'cerca') refreshCercaLoteSelect();
   if (t === 'cercas') { renderCercasList(); cargarRotacion(); }
   if (t === 'agua') renderAguajes();
+  if (t === 'animales') { eqIconosEntrada(); cargarMisEquipos(); }   // 🆕 2026-12-01: paso a paso y «Mis equipos»
   if (t === 'infra') cargarInstalaciones();
   if (t === 'arreo') cargarArreo();
 }
