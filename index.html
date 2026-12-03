@@ -1005,7 +1005,7 @@
         <div class="modal-stat"><div class="lbl">Raza</div><div class="val" id="modal-raza">—</div></div>
         <div class="modal-stat"><div class="lbl">Sexo</div><div class="val" id="modal-sexo">—</div></div>
         <div class="modal-stat"><div class="lbl">Actividad hoy</div><div class="val" id="modal-actividad">—</div></div>
-        <div class="modal-stat"><div class="lbl">Batería collar</div><div class="val" id="modal-bateria">—</div></div>
+        <div class="modal-stat"><div class="lbl" id="modal-bateria-lbl">Batería collar</div><div class="val" id="modal-bateria">—</div></div>
       </div>
 
       <p class="sec-title" style="margin-top:4px">Datos en vivo del collar<span id="modal-frescura" style="font-weight:400;font-size:12px;color:var(--text-dim)"></span></p>
@@ -2668,6 +2668,9 @@ function abrirPerfilAnimal(id) {
   document.getElementById('modal-sexo').textContent = a.sexo;
   document.getElementById('modal-actividad').textContent = a.actividad + ' h';
   const batEl = document.getElementById('modal-bateria');
+  // 🆕 2026-12-03: en el arete dice «Batería» (antes «Batería collar»). Su ⚡ lo pone el servidor solo si la pila
+  //  va SUBIENDO (backend/bateria.js, areteVaSubiendo): el arete no sabe si carga.
+  document.getElementById('modal-bateria-lbl').textContent = esArete(a) ? 'Batería' : 'Batería collar';
   batEl.textContent = bateriaIcono(a.bateria) + ' ' + a.bateria + '%' + (a.carga === 1 ? ' ⚡ cargando' : '');
   batEl.style.color = bateriaColor(a.bateria);
   document.getElementById('modal-arete').textContent =
