@@ -3235,9 +3235,48 @@ async function cargarPerfilesIniciales() {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' })
-      .then(r => console.log('SW Lindero registrado', r.scope))
+      .then(r => { console.log('SW Lindero registrado', r.scope); swRegistro = r; })
       .catch(e => console.warn('SW no registrado:', e.message));
   });
+  vigilarVersionNueva();
+}
+
+// 🆕 2026-12-03 — VERSIÓN NUEVA SIN REINSTALAR (Gilberto: la app instalada en la Mac y el iPhone tiene que agarrar
+//  los cambios sola). Cada despliegue cambia el VER de sw.js; el SW nuevo se instala, toma el control
+//  (skipWaiting + clients.claim) y dispara `controllerchange`, pero la página ya se había pintado con la copia
+//  vieja. Antes la versión nueva salía hasta la SIGUIENTE abierta; ahora:
+//   · si llega en los primeros 15 s de abrir la app o de volver a ella → recarga sola, UNA vez;
+//   · si llega con la app ya en uso → franja verde «Hay una versión nueva · Actualizar», para no tirar lo que se
+//     esté capturando (una cerca a medio dibujar, un formulario).
+//  Al volver a primer plano (iPhone que regresa de segundo plano, ventana de la Mac) se pregunta al servidor si hay
+//  versión nueva. La primera instalación del SW (sin controlador antes) no recarga.
+let swRegistro = null;
+function vigilarVersionNueva() {
+  const habiaControlador = !!navigator.serviceWorker.controller;
+  let recargando = false;
+  let inicioMs = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    inicioMs = Date.now();
+    if (swRegistro) swRegistro.update().catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaControlador || recargando) return;
+    if (Date.now() - inicioMs < 15000) { recargando = true; location.reload(); return; }
+    mostrarBannerVersionNueva();
+  });
+}
+function mostrarBannerVersionNueva() {
+  if (document.getElementById('banner-version')) return;
+  const b = document.createElement('div');
+  b.id = 'banner-version';
+  b.setAttribute('role', 'status');
+  b.style.cssText = 'display:flex; flex-shrink:0; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; '
+    + 'background:#14532d; color:#dcfce7; padding:7px 12px; font-size:12.5px; line-height:1.3; border-bottom:1px solid #166534;';
+  b.innerHTML = '<span>Hay una versión nueva de Lindero.</span>'
+    + '<button onclick="location.reload()" style="background:#4ade80; color:#06130b; border:none; border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; cursor:pointer;">Actualizar</button>';
+  const header = document.querySelector('header');
+  if (header && header.parentNode) header.parentNode.insertBefore(b, header); else document.body.prepend(b);
 }
 // Al volver la señal: refrescar de inmediato (no esperar el próximo polling).
 window.addEventListener('online', () => { mostrarBannerConexion(true); if (authToken) actualizarDesdeServidor(); });
