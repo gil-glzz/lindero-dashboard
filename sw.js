@@ -23,7 +23,7 @@
 //                    commit invalida la cache aunque nadie se acuerde.
 //   v9 (2026-09-18): toro del logo en la barra (SVG en linea), temas verde/cafe/arena,
 //                    pestañas sin emojis y barra inferior en movil.
-const VER = 'lindero-v9-3c5a85f';
+const VER = 'lindero-v9-8d1eaae';
 const SHELL = `${VER}-shell`;
 const CDN   = `${VER}-cdn`;
 const TILES = `${VER}-tiles`;
@@ -33,7 +33,9 @@ const API_HOST = 'collar-gps-server.onrender.com';
 const TILE_HOSTS = ['server.arcgisonline.com', 'google.com', 'openstreetmap.org'];
 const CDN_HOSTS  = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
-const SHELL_URLS = ['index.html', 'pruebas.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fondo-relieve.webp', 'fondo-cafe.webp', 'fondo-arena.webp', './'];
+// 🆕 2026-12-03: icon-512, icon-512-maskable e icon-1024 (250–800 KB) NO van aquí: solo se piden al instalar la app;
+//  con Starlink no conviene bajarlos en cada versión nueva.
+const SHELL_URLS = ['index.html', 'pruebas.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'fondo-relieve.webp', 'fondo-cafe.webp', 'fondo-arena.webp', './'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
