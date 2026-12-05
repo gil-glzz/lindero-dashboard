@@ -168,6 +168,37 @@
   .e-estado{font-size:12px;color:var(--ink-faint);white-space:nowrap}
   .e-nota{font-size:11.5px;color:var(--ink-faint);margin:-4px 2px 12px}
   .e-banner{background:var(--warn-wash);border:1px solid #fbbf2433;color:var(--ink);border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+  /* 🆕 2026-12-05 (Gilberto: «dividamos collares de aretes y hagámoslo más minimalista… encontrar rápido de un click»):
+     Aretes | Collares, buscador, filtros y una ficha chica por equipo; el clic abre su tarjeta de siempre al lado
+     (en el teléfono sube desde abajo). */
+  .e-buscar{flex:1 1 170px;max-width:260px;background:var(--panel);border:1px solid var(--border);border-radius:9px;color:var(--ink);font:13px var(--sans);padding:7px 11px}
+  .e-buscar::placeholder{color:var(--ink-faint)}
+  .seg .n{font-family:var(--mono);color:var(--ink-faint);margin-left:6px}
+  .e-filtros{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .e-filtros button{font:500 12px var(--sans);color:var(--ink-dim);background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:4px 11px;cursor:pointer}
+  .e-filtros button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent);background:var(--panel-2)}
+  .e-filtros .n{font-family:var(--mono);margin-left:5px;color:var(--ink-faint)}
+  .e-cuerpo{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  .e-cuerpo.con-det{grid-template-columns:minmax(300px,36%) 1fr}
+  .e-cuerpo.con-det .e-fichas{max-height:calc(100vh - 150px);overflow:auto;padding-right:2px}
+  .e-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
+  .e-ficha{background:var(--panel);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .e-ficha:hover{border-color:var(--border)}
+  .e-ficha[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:var(--panel-2)}
+  .e-ficha .f-fila{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+  .e-ficha .f-nom{font-family:var(--mono);font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .e-ficha .f-pct{font-family:var(--mono);font-size:20px;font-weight:600}
+  .e-ficha .f-sub{font-size:11.5px;color:var(--ink-dim);display:flex;gap:6px;align-items:center;white-space:nowrap}
+  .e-ficha .f-bar{height:4px;border-radius:3px;background:#ffffff10;overflow:hidden}
+  .e-ficha .f-bar i{display:block;height:100%}
+  .e-ficha .f-p{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .e-cerrar{display:flex;justify-content:flex-end;margin:0 0 8px}
+  @media(max-width:760px){
+    .e-cuerpo.con-det{grid-template-columns:1fr}
+    .e-cuerpo.con-det .e-fichas{max-height:none;overflow:visible}
+    .e-cuerpo.con-det .egrid{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;z-index:30;background:var(--bg);
+      border-top:1px solid var(--border);border-radius:16px 16px 0 0;padding:12px 12px 24px;box-shadow:0 -12px 30px #000a}
+  }
   .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:14px;transition:opacity .15s}
   .egrid.recargando{opacity:.55}
   .ecard{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--r);padding:15px 16px 14px;min-width:0}
@@ -320,13 +351,18 @@
     <div class="toolbar">
       <span class="section-title" style="margin:0">Energía</span>
       <div class="seg" id="e-rango" role="group" aria-label="Rango de tiempo"></div>
-      <select id="e-collar" aria-label="Collar" onchange="renderEnergia()"><option value="">Todos los collares</option></select>
+      <div class="seg" id="e-grupo" role="group" aria-label="Aretes o collares"></div>
+      <input class="e-buscar" id="e-buscar" type="search" placeholder="Buscar: 0001, MENA_00…" aria-label="Buscar un arete o collar" autocomplete="off">
       <span class="sp"></span>
       <span class="e-estado" id="e-estado" aria-live="polite">—</span>
     </div>
     <p class="e-nota" id="e-nota">Solo panel: los días con cable (USB) no cuentan · ancla = voltaje crudo antes del amanecer · mAh <b>ESTIMADOS</b> (8–40 mAh por mV) · se actualiza cada 5 min</p>
     <div id="e-aviso"></div>
-    <div class="egrid" id="e-grid"></div>
+    <div class="e-filtros" id="e-filtros" role="group" aria-label="Filtros"></div>
+    <div class="e-cuerpo" id="e-cuerpo">
+      <div class="e-fichas" id="e-fichas"></div>
+      <div class="egrid" id="e-grid"></div>
+    </div>
     <details class="e-como">
       <summary>Cómo se calcula «solo panel»</summary>
       <!-- CE2 (2026-10-15): la lista la escribe htmlComo() con los números de la respuesta (al abrir, con los de D6 v2) -->
@@ -1012,6 +1048,61 @@ function textoErrorEnergia(e){
   if(s==='429') return 'El servidor está limitando las peticiones (429): espera unos minutos.';
   return `No se pudo traer la energía del servidor (${s || 'error de red'}).`;
 }
+// ── 🆕 2026-12-05: Aretes | Collares, buscador, filtros y fichas (Gilberto: «dividamos collares de aretes y hagámoslo
+//  más minimalista. para poder encontrar rápido de un click el arete o collar que quieras analizar»). ──
+const ENERGIA_GRUPOS = Object.freeze([ Object.freeze({ id:'aretes', titulo:'Aretes' }), Object.freeze({ id:'collares', titulo:'Collares' }) ]);
+const ENERGIA_FILTROS = Object.freeze([ Object.freeze({ id:'todos', titulo:'Todos' }), Object.freeze({ id:'sin', titulo:'Sin señal' }),
+  Object.freeze({ id:'baja', titulo:'Pila baja' }), Object.freeze({ id:'carga', titulo:'⚡ Cargando' }) ]);
+const PILA_BAJA_PCT = 20;
+// El arete GPS se llama RRRR_NNNN (guion bajo); el collar RRRR-NNNN (backend/ritmo_arete.js, esAreteEquipo).
+const esAreteDev = dev => /^[A-Z]{4}_\d{4}$/.test(String(dev || ''));
+// Minutos sin dato para «sin señal»: el collar habla cada minuto (5, como el tablero); el arete cada 15 min y, quieto,
+//  hasta cada 60 (ritmo por movimiento): 90.
+const minutosSinSenal = dev => esAreteDev(dev) ? 90 : 5;
+function fichaDatos(dev, c, ahora){
+  const a = (c && c.actual) || {}, t = Date.parse(a.ts), min = Number.isFinite(t) ? (ahora - t) / 60000 : null;
+  return { pct: esNum(a.pct) && Number(a.pct) >= 0 ? Number(a.pct) : null, mv: esNum(a.mv) && Number(a.mv) > 0 ? Number(a.mv) : null,
+           carga: a.carga === 1, enLinea: min !== null && min < minutosSinSenal(dev), ts: a.ts || null };
+}
+function pasaFiltroEnergia(f, x){
+  if(f === 'sin') return !x.enLinea;
+  if(f === 'baja') return x.pct !== null && x.pct < PILA_BAJA_PCT;
+  if(f === 'carga') return x.carga;
+  return true;
+}
+// El grupo que se abre: el guardado si tiene equipos; si no, aretes si hay; si no, collares.
+function grupoEnergia(collares, guardado){
+  const devs = Object.keys(collares || {}), n = g => devs.filter(d => (g === 'aretes') === esAreteDev(d)).length;
+  if(ENERGIA_GRUPOS.some(g => g.id === guardado) && n(guardado) > 0) return guardado;
+  return n('aretes') > 0 ? 'aretes' : 'collares';
+}
+// Lo que se pinta: cuántos hay de cada grupo, cuántos en cada filtro (dentro del grupo y la búsqueda) y la lista.
+function listaEnergia(collares, { grupo, q = '', filtro = 'todos', ahora }){
+  const devs = Object.keys(collares || {}).sort(), busca = String(q || '').trim().toUpperCase();
+  const grupos = { aretes: devs.filter(esAreteDev).length, collares: devs.filter(d => !esAreteDev(d)).length };
+  const enGrupo = devs.filter(d => (grupo === 'aretes') === esAreteDev(d)).filter(d => !busca || d.toUpperCase().includes(busca));
+  const datos = Object.fromEntries(enGrupo.map(d => [d, fichaDatos(d, collares[d], ahora)]));
+  const cuentas = Object.fromEntries(ENERGIA_FILTROS.map(f => [f.id, enGrupo.filter(d => pasaFiltroEnergia(f.id, datos[d])).length]));
+  const f = ENERGIA_FILTROS.some(x => x.id === filtro) ? filtro : 'todos';
+  return { grupos, cuentas, lista: enGrupo.filter(d => pasaFiltroEnergia(f, datos[d])), datos };
+}
+function htmlGruposEnergia(grupos, actual){
+  return ENERGIA_GRUPOS.map(g => `<button type="button" data-grupo="${g.id}" aria-pressed="${g.id === actual}">${esc(g.titulo)}<span class="n">${grupos[g.id] || 0}</span></button>`).join('');
+}
+function htmlFiltrosEnergia(cuentas, actual){
+  return ENERGIA_FILTROS.map(f => `<button type="button" data-filtro="${f.id}" aria-pressed="${f.id === actual}">${esc(f.titulo)}<span class="n">${cuentas[f.id] || 0}</span></button>`).join('');
+}
+const colorPct = p => p === null ? 'var(--mute)' : p >= 50 ? 'var(--ok)' : p >= PILA_BAJA_PCT ? 'var(--warn)' : 'var(--bad)';
+function htmlFichaEnergia(dev, x, { ahora, sel, nombre }){
+  const col = colorPct(x.pct);
+  return `<button type="button" class="e-ficha" data-dev="${esc(dev)}" aria-pressed="${dev === sel}" title="${esc(nombre || dev)}">`+
+    `<span class="f-fila"><span class="f-nom">${esc(dev)}</span>${x.carga ? '<span title="cargando">⚡</span>' : ''}</span>`+
+    `<span class="f-fila"><span class="f-pct" style="color:${col}">${x.pct === null ? '—' : fmtNum(x.pct, 0) + ' %'}</span>`+
+      `<span class="f-sub">${x.mv ? fmtNum(x.mv, 0) + ' mV' : ''}</span></span>`+
+    `<span class="f-bar"><i style="width:${x.pct === null ? 0 : Math.min(100, x.pct)}%;background:${col}"></i></span>`+
+    `<span class="f-sub"><span class="f-p" style="background:${x.enLinea ? 'var(--ok)' : 'var(--mute)'}"></span>`+
+      `${x.enLinea ? 'en línea' : 'sin señal'} · ${esc(haceDesde(x.ts, ahora))}</span></button>`;
+}
 // ⟦ENERGIA-PURA⟧ fin ─────────────────────────────────────────────────────────────────────────────────
 
 // ── carga de datos ──
@@ -1170,13 +1261,14 @@ function tick(){ if(document.hidden) return; if(VISTA==='energia') cargarEnergia
 function refrescar(){ if(VISTA==='energia') cargarEnergia({forzar:true}); else cargar(); }
 
 // ══ Pestañas y pestaña Energía: el pegamento (DOM y red). La lógica está en ⟦ENERGIA-PURA⟧. ══
-const CLAVE_VISTA='lindero_consola_vista', CLAVE_HORAS='lindero_consola_energia_horas';
+const CLAVE_VISTA='lindero_consola_vista', CLAVE_HORAS='lindero_consola_energia_horas', CLAVE_GRUPO='lindero_consola_energia_grupo';
 function leerLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function guardarLS(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 let VISTA = VISTA_POR_OMISION;
 // ts: hora del servidor de los datos que se ven (`generado`); cache: vinieron de la copia de sw.js (sin red).
 const ENERGIA = { datos:null, horasDatos:null, ts:0, cache:false, horas:horasValidas(leerLS(CLAVE_HORAS)), error:null, cargando:false,
-  pedido:0, tsIntento:0, horasIntento:null, abiertos:new Set(), geos:{}, anchoPintado:0 };
+  pedido:0, tsIntento:0, horasIntento:null, abiertos:new Set(), geos:{}, anchoPintado:0,
+  grupo:leerLS(CLAVE_GRUPO), q:'', filtro:'todos', sel:null, cerrado:false };   // cerrado: lo cerró a mano (no reabrir solo)   // 🆕 2026-12-05: grupo, búsqueda, filtro y equipo abierto
 
 function mostrarVista(id, {guardar=true, foco=false}={}){
   id = vistaInicial(id, null, VISTAS);
@@ -1238,20 +1330,31 @@ function nombreCollar(dev){
   return c && c.nombre && c.nombre!==dev ? c.nombre : '';
 }
 function renderEnergia(){
-  const d=ENERGIA.datos, g=document.getElementById('e-grid'), sel=document.getElementById('e-collar');
+  const d=ENERGIA.datos, g=document.getElementById('e-grid');
   // El botón marcado es el rango PEDIDO (el que se reintenta); si lo que se ve es de otro, lo dice el aviso (C3).
   document.getElementById('e-rango').innerHTML = htmlRangos(ENERGIA_RANGOS, ENERGIA.horas);
   actualizarEstadoEnergia();
-  if(!d){ g.innerHTML = ENERGIA.cargando ? '<p class="empty">Cargando la energía…</p>' : ''; ENERGIA.geos={}; return; }
+  if(!d){ g.innerHTML = ENERGIA.cargando ? '<p class="empty">Cargando la energía…</p>' : ''; ENERGIA.geos={};
+    document.getElementById('e-fichas').innerHTML = ''; document.getElementById('e-filtros').innerHTML = '';
+    document.getElementById('e-grupo').innerHTML = ''; document.getElementById('e-cuerpo').classList.remove('con-det'); return; }
   document.getElementById('e-nota').textContent = textoNotaEnergia(d);
   document.getElementById('e-como-lista').innerHTML = htmlComo(esV2(d) ? d : null);
-  const devs = Object.keys(d.collares).sort(), cur = sel.value;
-  sel.innerHTML = '<option value="">Todos los collares</option>' + devs.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
-  sel.value = devs.includes(cur) ? cur : '';
-  const lista = devs.filter(k=>!sel.value || k===sel.value), ahora = Date.now();
-  g.innerHTML = lista.length
-    ? lista.map(dev=>htmlTarjetaEnergia(dev, d.collares[dev], d, { ahora, nombre:nombreCollar(dev), abiertos:ENERGIA.abiertos })).join('')
-    : '<p class="empty">El servidor no mandó collares.</p>';
+  // 🆕 2026-12-05: fichas por grupo (Aretes | Collares) con búsqueda y filtros; la tarjeta completa, solo la del equipo elegido.
+  const ahora = Date.now();
+  ENERGIA.grupo = grupoEnergia(d.collares, ENERGIA.grupo);
+  const L = listaEnergia(d.collares, { grupo:ENERGIA.grupo, q:ENERGIA.q, filtro:ENERGIA.filtro, ahora });
+  if(L.lista.length === 1 && !ENERGIA.sel && !ENERGIA.cerrado) ENERGIA.sel = L.lista[0];   // uno solo: se abre de una vez
+  if(ENERGIA.sel && !L.lista.includes(ENERGIA.sel)) ENERGIA.sel = null;  // otro grupo, otra búsqueda u otro filtro
+  document.getElementById('e-grupo').innerHTML = htmlGruposEnergia(L.grupos, ENERGIA.grupo);
+  document.getElementById('e-filtros').innerHTML = htmlFiltrosEnergia(L.cuentas, ENERGIA.filtro);
+  document.getElementById('e-fichas').innerHTML = L.lista.length
+    ? L.lista.map(dev=>htmlFichaEnergia(dev, L.datos[dev], { ahora, sel:ENERGIA.sel, nombre:nombreCollar(dev) })).join('')
+    : `<p class="empty">${Object.keys(d.collares).length ? 'Nada coincide con la búsqueda o el filtro.' : 'El servidor no mandó equipos.'}</p>`;
+  document.getElementById('e-cuerpo').classList.toggle('con-det', !!ENERGIA.sel);
+  g.innerHTML = ENERGIA.sel
+    ? `<div class="e-cerrar"><button type="button" class="btn" data-cerrar="1">× cerrar</button></div>`+
+      htmlTarjetaEnergia(ENERGIA.sel, d.collares[ENERGIA.sel], d, { ahora, nombre:nombreCollar(ENERGIA.sel), abiertos:ENERGIA.abiertos })
+    : '';
   ENERGIA.geos = {}; ENERGIA.anchoPintado = 0;
   pintarGraficas();
   for(const det of g.querySelectorAll('details.e-det')){
@@ -1365,6 +1468,15 @@ document.getElementById('e-rango').addEventListener('click', e=>{
   document.getElementById('e-rango').innerHTML = htmlRangos(ENERGIA_RANGOS, h);
   cargarEnergia({forzar:true});
 });
+// 🆕 2026-12-05: grupo, filtros, fichas, cerrar y búsqueda.
+document.getElementById('vista-energia').addEventListener('click', e=>{
+  const gb=e.target.closest('[data-grupo]'), fb=e.target.closest('[data-filtro]'), fi=e.target.closest('.e-ficha'), cb=e.target.closest('[data-cerrar]');
+  if(gb){ ENERGIA.grupo=gb.dataset.grupo; ENERGIA.sel=null; ENERGIA.cerrado=false; guardarLS(CLAVE_GRUPO, ENERGIA.grupo); renderEnergia(); }
+  else if(fb){ ENERGIA.filtro=fb.dataset.filtro; ENERGIA.cerrado=false; renderEnergia(); }
+  else if(fi){ const otra = ENERGIA.sel!==fi.dataset.dev; ENERGIA.sel = otra ? fi.dataset.dev : null; ENERGIA.cerrado = !otra; renderEnergia(); }
+  else if(cb){ ENERGIA.sel=null; ENERGIA.cerrado=true; renderEnergia(); }
+});
+document.getElementById('e-buscar').addEventListener('input', e=>{ ENERGIA.q=e.target.value; ENERGIA.cerrado=false; renderEnergia(); });
 window.addEventListener('hashchange', ()=>{ const h=location.hash.replace(/^#/,''); if(h!==VISTA && VISTAS.some(v=>v.id===h)) mostrarVista(h); });
 let _redim=0;
 window.addEventListener('resize', ()=>{ cancelAnimationFrame(_redim); _redim=requestAnimationFrame(()=>{ if(VISTA==='energia') pintarGraficasSiCambio(); }); });
